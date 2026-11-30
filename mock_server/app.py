@@ -1,5 +1,8 @@
 from flask import Flask, request, jsonify
 import sqlite3
+import os
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, 'ecommerce.db')
 
 app = Flask(__name__)
 
@@ -8,7 +11,7 @@ FAKE_TOKEN = "admin_token_123"
 
 # 初始化一个简单的SQLite数据库和商品表
 def init_db():
-    conn = sqlite3.connect('ecommerce.db')
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute('CREATE TABLE IF NOT EXISTS products (id TEXT, name TEXT, stock INT)')
     # 初始插入一件库存为 10 的 iPhone
@@ -26,7 +29,7 @@ def login():
 # 查询商品接口
 @app.route('/api/products/<product_id>', methods=['GET'])
 def get_product(product_id):
-    conn = sqlite3.connect('ecommerce.db')
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute('SELECT * FROM products WHERE id = ?', (product_id,))
     result = cursor.fetchone()
@@ -41,7 +44,7 @@ def create_order():
     auth_header = request.headers.get('Authorization')
     if auth_header != f"Bearer {FAKE_TOKEN}":
         return jsonify({"code": 401, "msg": "未授权，请先登录"}), 401
-    conn = sqlite3.connect('ecommerce.db', timeout=5)
+    conn = sqlite3.connect(DB_PATH, timeout=5)
     cursor = conn.cursor()
     # 扣减库存
     try:

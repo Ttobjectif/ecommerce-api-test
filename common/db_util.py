@@ -1,8 +1,9 @@
 import sqlite3
 from common.logger import log
-
-# 默认连接 mock_server 数据库
-DB_PATH = "./mock_server/ecommerce.db"
+import os
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# 去上一级目录（根目录），再进 mock_server 找 db 文件
+DB_PATH = os.path.join(os.path.dirname(BASE_DIR), 'mock_server', 'ecommerce.db')
 
 def query_db(sql):
     """通用查询方法"""
